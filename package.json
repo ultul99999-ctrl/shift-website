@@ -1,0 +1,1 @@
+{"name":"shift-website","version":"1.0.0","private":true,"description":"工廠排班","engines":{"node":">=18"},"scripts":{"start":"node server.js"}}

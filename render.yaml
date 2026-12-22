@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: shift-website
+    runtime: node
+    plan: free
+    buildCommand: echo ok
+    startCommand: npm start
