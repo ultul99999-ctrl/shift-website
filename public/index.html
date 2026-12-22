@@ -58,6 +58,23 @@ th{color:#f5c542}.late{color:#ff9d5c;font-weight:700}.ok{color:#8fe388}
 .grid .cell{width:34px;height:38px;border-radius:8px;background:#0f0f16;color:#8a7f63;cursor:pointer;font-size:12px;font-weight:700}
 .grid .cell:hover{outline:2px solid #f5c542}.grid .emp{text-align:left;font-size:14px;padding-right:6px;position:sticky;left:0;background:#15151f}
 .grid .wknd{color:#ff9d5c}
+
+/* 火焰分寶總管理風格（只套後台） */
+.flame-admin{background:#15151d;border:1px solid #8a6d2f;border-radius:14px;padding:22px;color:#eee}
+.flame-admin .fa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.flame-admin .fa-head h2{font-size:22px;color:#f5c542;margin:0;border:0;padding:0}
+.flame-admin .fa-muted{color:#aaa;font-size:14px;line-height:1.6}
+.flame-admin .fa-card{background:#1d1a10;border:1px solid #c9971c;border-radius:12px;padding:16px 18px;margin:14px 0}
+.flame-admin .fa-card>h3,.flame-admin .fa-card>h2{margin:0 0 8px;font-size:19px;color:#f5c542;border:0;padding:0}
+.flame-admin .fa-big{font-size:34px;font-weight:800;color:#fff;line-height:1.2}
+.flame-admin .fa-nums{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:15px}
+.flame-admin button{width:auto;background:#c9971c;color:#111;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;margin:2px;font-size:14px}
+.flame-admin button.gray,.flame-admin button.ghost{background:#2a2a35;color:#eee;border:0}
+.flame-admin button.danger{background:#8e2323;color:#fff}
+.flame-admin table{width:100%;border-collapse:collapse;font-size:14px}
+.flame-admin th,.flame-admin td{border-bottom:1px solid #333;padding:9px 6px;text-align:left;vertical-align:top;color:#eee}
+.flame-admin .rec{border-bottom:1px solid #333;padding:9px 6px}
+@media(max-width:700px){.flame-admin{padding:14px}.flame-admin table{font-size:12px}.flame-admin button{padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -206,14 +223,17 @@ th{color:#f5c542}.late{color:#ff9d5c;font-weight:700}.ok{color:#8fe388}
     <label>管理員密碼</label><input id="adPassword" type="password">
     <button onclick="adminLogin()">登入後台</button>
   </div>
-  <div id="adminMain" class="hidden">
-    <div class="card"><h2>👁 瀏覽人次</h2><div id="visitsInfo"></div>
-      <button class="ghost small" onclick="adminMaintenance(true)">開啟維修模式</button>
-      <button class="ghost small" onclick="adminMaintenance(false)">關閉維修模式</button>
-    </div>
-    <div class="card"><h2>📝 待開通申請</h2><div id="adminPending"></div></div>
-    <div class="card"><h2>🔑 密碼重設申請（老闆）</h2><div id="adminResets"></div></div>
-    <div class="card"><h2>🏢 公司列表</h2><div id="adminCompanies"></div></div>
+  <div id="adminMain" class="hidden flame-admin">
+    <div class="fa-head"><h2>🔥 總管理後台</h2></div>
+    <p class="fa-muted">到期沒延長會自動停用，資料保留，啟用後馬上恢復。刪除公司無法復原。</p>
+    <div class="fa-card"><h2>👁 瀏覽人次</h2><div id="visitsInfo"></div></div>
+    <div class="fa-card"><h2>✉ 註冊通知信</h2><div class="fa-muted" id="notifyInfo"></div>
+      <p style="margin:10px 0 0"><button onclick="adminTestNotify()">寄測試通知信到我的信箱</button></p></div>
+    <div class="fa-card"><h2>🔧 維修模式</h2><div class="fa-muted">改網站前先開啟，訪客會看到「目前維修中，請稍後」，15 分鐘後自動關閉。總管理後台不受影響。目前狀態：<b id="maintInfo">正常</b></div>
+      <p style="margin:10px 0 0"><button onclick="adminMaintenance(true)">開啟維修模式</button><button class="ghost" onclick="adminMaintenance(false)">關閉維修模式</button></p></div>
+    <div class="fa-card"><h2>📝 待開通申請</h2><div id="adminPending"></div></div>
+    <div class="fa-card"><h2>🔑 密碼重設申請（老闆）</h2><div id="adminResets"></div></div>
+    <div id="adminCompanies"></div>
   </div>
 </div>
 </div>
@@ -462,7 +482,8 @@ async function loadAdmin(){
     $('adminLoginCard').classList.add('hidden');
     $('adminMain').classList.remove('hidden');
     const v=d.visits;
-    $('visitsInfo').innerHTML='總造訪 <b>'+v.total+'</b>・今天 '+v.today+'・昨天 '+v.yesterday+'・近 7 天 '+v.week+(v.since?'・開始統計 '+v.since:'')+'（同一個 IP 一天計 1 次）'+(d.maintenance?'<br><span class="late">維修模式開啟中</span>':'');
+    $('visitsInfo').innerHTML='<div class="fa-muted">總造訪人次</div><div class="fa-big">'+Number(v.total||0).toLocaleString('zh-TW')+'</div><div class="fa-nums"><span>今天 <b>'+v.today+'</b></span><span>昨天 <b>'+v.yesterday+'</b></span><span>近 7 天 <b>'+v.week+'</b></span></div><div class="fa-muted" style="margin-top:8px">'+(v.since?'開始統計：'+v.since+'':'')+'（只有總管理看得到，同 IP 一天記一次）</div>'; if($('maintInfo'))$('maintInfo').textContent=d.maintenance?'維修中':'正常';
+    $('notifyInfo').innerHTML='有人註冊公司時寄信通知你：'+(d.notifyEnabled?'<b>已開啟</b>':'<b>未開啟</b><br><span style="color:#a99f83">寄信金鑰或通知信箱還沒設定好，設定後重新整理就會顯示已開啟。</span>');
     const pendingCompanies=d.companies.filter(c=>c.status==='pending');
     $('adminPending').innerHTML=pendingCompanies.length?pendingCompanies.map(c=>
       '<div class="row"><span><b>'+esc(c.name)+'</b> <span class="tag">待開通</span><br><span style="color:#a99f83">老闆 '+esc(c.ownerName)+'（'+esc(c.ownerAccount)+'，'+esc(c.ownerEmail)+'）'+(c.createdAt?'・申請於 '+esc(String(c.createdAt).slice(0,10)):'')+'</span></span><span><button class="small" onclick="adminCompany(\''+c.id+'\',\'activate\')">開通公司</button></span></div>').join('')
@@ -470,7 +491,7 @@ async function loadAdmin(){
     $('adminResets').innerHTML=d.resetRequests.length?d.resetRequests.map(r=>
       '<div class="row"><span>'+esc(r.companyName)+'・'+esc(r.account)+'（'+esc(r.email)+'）</span><span><button class="small" onclick="adminReset(\''+r.id+'\',true)">核准重設</button><button class="small danger" onclick="adminReset(\''+r.id+'\',false)">拒絕</button></span></div>').join('')
       :'<p style="color:#a99f83">目前沒有待處理的重設申請。</p>';
-    $('adminCompanies').innerHTML=d.companies.length?d.companies.map(c=>{
+    $('adminCompanies').innerHTML=d.companies.length?'<table><tr><th>公司</th><th>老闆</th><th>人數</th><th>到期日</th><th>狀態</th><th>操作</th></tr>'+d.companies.map(c=>{
       const status=c.status==='pending'?'<span class="tag">待開通</span>':c.status==='disabled'?'<span class="tag">已停用</span>':c.expired?'<span class="tag">已到期</span>':'<span class="tag">使用中</span>';
       const expiry=c.neverExpire?'永不到期':c.expiresAt?('期限到 '+c.expiresAt.slice(0,10)):'尚未開通';
       let btns='';
@@ -481,8 +502,8 @@ async function loadAdmin(){
         +'<button class="small ghost" onclick="adminCompany(\''+c.id+'\',\'extend30\')">延長30天</button>'
         +'<button class="small ghost" onclick="adminCompany(\''+c.id+'\',\'toggleNever\')">'+(c.neverExpire?'改為會到期':'永不到期')+'</button>'
         +'<button class="small danger" onclick="adminCompany(\''+c.id+'\',\'delete\',\''+esc(c.name)+'\')">刪除</button>';
-      return '<div class="row"><span><b>'+esc(c.name)+'</b> '+status+'<br><span style="color:#a99f83">老闆 '+esc(c.ownerName)+'（'+esc(c.ownerAccount)+'，'+esc(c.ownerEmail)+'）・'+c.userCount+' 人・'+expiry+'</span></span><span>'+btns+'</span></div>';
-    }).join(''):'<p style="color:#a99f83">還沒有公司註冊。</p>';
+      return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.ownerName)+'<div class="fa-muted">'+esc(c.ownerAccount)+'｜'+esc(c.ownerEmail)+'</div></td><td>'+c.userCount+' 人</td><td>'+expiry+'</td><td>'+status+'</td><td>'+btns+'</td></tr>';
+    }).join('')+'</table>':'<p class="fa-muted">還沒有公司註冊。</p>';
   }catch(e){/* 未登入就停在登入卡 */}
 }
 async function adminCompany(companyId,action,name){
@@ -492,6 +513,10 @@ async function adminCompany(companyId,action,name){
 }
 async function adminReset(requestId,approve){
   try{const d=await api('/api/admin/review-reset',{requestId,approve});await showOk(d.message);loadAdmin();}
+  catch(e){showWarn(e.message);}
+}
+async function adminTestNotify(){
+  try{const d=await api('/api/admin/test-notify',{});if(d.ok)await showOk(d.message);else showWarn(d.message);}
   catch(e){showWarn(e.message);}
 }
 async function adminMaintenance(on){
