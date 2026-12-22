@@ -211,6 +211,7 @@ th{color:#f5c542}.late{color:#ff9d5c;font-weight:700}.ok{color:#8fe388}
       <button class="ghost small" onclick="adminMaintenance(true)">開啟維修模式</button>
       <button class="ghost small" onclick="adminMaintenance(false)">關閉維修模式</button>
     </div>
+    <div class="card"><h2>📝 待開通申請</h2><div id="adminPending"></div></div>
     <div class="card"><h2>🔑 密碼重設申請（老闆）</h2><div id="adminResets"></div></div>
     <div class="card"><h2>🏢 公司列表</h2><div id="adminCompanies"></div></div>
   </div>
@@ -462,6 +463,10 @@ async function loadAdmin(){
     $('adminMain').classList.remove('hidden');
     const v=d.visits;
     $('visitsInfo').innerHTML='總造訪 <b>'+v.total+'</b>・今天 '+v.today+'・昨天 '+v.yesterday+'・近 7 天 '+v.week+(v.since?'・開始統計 '+v.since:'')+'（同一個 IP 一天計 1 次）'+(d.maintenance?'<br><span class="late">維修模式開啟中</span>':'');
+    const pendingCompanies=d.companies.filter(c=>c.status==='pending');
+    $('adminPending').innerHTML=pendingCompanies.length?pendingCompanies.map(c=>
+      '<div class="row"><span><b>'+esc(c.name)+'</b> <span class="tag">待開通</span><br><span style="color:#a99f83">老闆 '+esc(c.ownerName)+'（'+esc(c.ownerAccount)+'，'+esc(c.ownerEmail)+'）'+(c.createdAt?'・申請於 '+esc(String(c.createdAt).slice(0,10)):'')+'</span></span><span><button class="small" onclick="adminCompany(\''+c.id+'\',\'activate\')">開通公司</button></span></div>').join('')
+      :'<p style="color:#a99f83">目前沒有待開通申請。</p>';
     $('adminResets').innerHTML=d.resetRequests.length?d.resetRequests.map(r=>
       '<div class="row"><span>'+esc(r.companyName)+'・'+esc(r.account)+'（'+esc(r.email)+'）</span><span><button class="small" onclick="adminReset(\''+r.id+'\',true)">核准重設</button><button class="small danger" onclick="adminReset(\''+r.id+'\',false)">拒絕</button></span></div>').join('')
       :'<p style="color:#a99f83">目前沒有待處理的重設申請。</p>';
