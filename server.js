@@ -476,7 +476,7 @@ if (p.startsWith('/api/admin/')) {
 if (!isAdminReq(req)) return sendJson(res, 401, { error: '請先登入總管理後台'});
 if (p === '/api/admin/overview' && req.method === 'GET') {
 return sendJson(res, 200, {
-ok: true, visits: visitsSummary(), maintenance: maintenanceOn(),
+ok: true, visits: visitsSummary(), maintenance: maintenanceOn(), notifyEnabled: !!(RESEND_API_KEY && NOTIFY_TO_EMAIL),
 companies: root.companies.map(c => {
 const owner = ownerOf(c);
 return {
@@ -491,6 +491,14 @@ const c = root.companies.find(x => x.id === r.companyId);
 return { id: r.id, companyName: c? c.name: '', account: r.account, email: r.email, createdAt: r.createdAt};
 })
 });
+}
+if (p === '/api/admin/test-notify' && req.method === 'POST') {
+await readBody(req);
+if (!RESEND_API_KEY || !NOTIFY_TO_EMAIL) return sendJson(res, 200, { ok: false, message: '註冊通知信尚未開啟：寄信金鑰或通知信箱還沒設定好，無法寄測試信。'});
+const r = await sendMail(NOTIFY_TO_EMAIL, '【工廠排班】測試通知信',
+'這是一封測試通知信。\n\n收到這封信，代表「工廠排班」註冊通知信已開啟：有人註冊公司時，系統會寄信通知你到總管理後台開通。\n\n總管理後台：' + SITE_URL + '/admin\n時間：' + new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei'}));
+if (r.ok) return sendJson(res, 200, { ok: true, message: '測試通知信已寄出，請到你的信箱查看（沒看到先看垃圾郵件）。'});
+return sendJson(res, 200, { ok: false, message: '測試通知信寄送失敗：' + (r.error || '寄送失敗') + '。請確認寄信金鑰與通知信箱設定。'});
 }
 const b = await readBody(req);
 if (p === '/api/admin/company-action') {
